@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  n8n-mcp-oauth:
+    build: .
+    container_name: n8n-mcp-oauth
+    restart: unless-stopped
+    ports:
+      - "3007:3007"
+    environment:
+      - NODE_ENV=production
+      - MCP_MODE=oauth
+      - PORT=3007
+      - HOST=0.0.0.0
+      - N8N_HOST=${N8N_HOST}
+      - N8N_API_KEY=${N8N_API_KEY}
+      - CORS_ORIGIN=${CORS_ORIGIN:-https://chat.openai.com,https://chatgpt.com,https://claude.ai}
+      - ADMIN_USERNAME=${ADMIN_USERNAME:-admin}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-changeme}
+      - SESSION_SECRET=${SESSION_SECRET:-randomSessionSecret123!}
+      - JWT_SECRET=${JWT_SECRET:-randomJWT456!}
+    volumes:
+      - ./data:/app/data
+    healthcheck:
+      test: ["CMD", "node", "healthcheck.cjs"]
+      interval: 30s
+      timeout: 15s
+      retries: 3
+      start_period: 60s
